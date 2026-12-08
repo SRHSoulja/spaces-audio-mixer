@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spaces Audio Mixer v19 Installer</title>
+<style>
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: #0f1419;
+    color: #e7e9ea;
+    max-width: 680px;
+    margin: 40px auto;
+    padding: 0 20px;
+    line-height: 1.5;
+  }
+  .card {
+    background: #16181c;
+    border: 1px solid #2f3336;
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  h1 { color: #1d9bf0; margin-top: 0; font-size: 22px; }
+  h2 { font-size: 16px; color: #fff; margin-top: 0; }
+  .bm-btn {
+    display: inline-block;
+    background: linear-gradient(135deg, #1d9bf0, #7856ff);
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    padding: 12px 22px;
+    border-radius: 9999px;
+    text-decoration: none;
+    cursor: grab;
+    box-shadow: 0 4px 16px rgba(29, 155, 240, 0.35);
+    margin: 8px 0 12px 0;
+  }
+  .bm-btn:active { cursor: grabbing; }
+  .sites {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .site-link {
+    background: #202327;
+    border: 1px solid #38444d;
+    color: #1d9bf0;
+    padding: 8px 14px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .site-link:hover { background: #272c30; }
+  ul { padding-left: 20px; color: #8b98a5; }
+  li { margin-bottom: 6px; }
+  strong { color: #e7e9ea; }
+  details { margin-top: 14px; }
+  summary { cursor: pointer; color: #8b98a5; font-size: 13px; }
+  textarea {
+    width: 100%;
+    height: 90px;
+    background: #0f1419;
+    color: #8b98a5;
+    border: 1px solid #2f3336;
+    border-radius: 8px;
+    padding: 8px;
+    font-family: monospace;
+    font-size: 11px;
+    margin-top: 8px;
+    box-sizing: border-box;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Spaces Audio Mixer v19 (Dual-Tab Music + TTS Edition)</h1>
+    <p><strong>For desktop Chrome / Edge on X Spaces.</strong> Run the bookmark before joining as a speaker. Use Spotify, YouTube, and TTS in browser tabs, with tab audio sharing enabled.</p>
+    <p>Delete your old Spaces Audio Mixer bookmark first, then drag the button below onto your bookmarks bar:</p>
+    <a class="bm-btn" href="{{BOOKMARKLET}}">Spaces Audio Mixer v19</a>
+    <ul>
+      <li><strong>Move &amp; Minimize:</strong> Drag the mixer title bar to reposition it. Click <strong>−</strong> to minimize, then <strong>□</strong> to restore. Audio keeps running while minimized.</li>
+      <li><strong>Dual Tab Capture (+ Music Tab &amp; + TTS Tab):</strong> Capture Spotify/YouTube in Slot 1 and any web TTS site in Slot 2 at the same time—each with its own volume slider, mute button, and live audio meter.</li>
+      <li><strong>Auto-Ducking on Both Mic &amp; TTS:</strong> Whenever you speak into your mic <em>or</em> play audio from your TTS tab, your background music automatically dips so the voice comes through clearly.</li>
+      <li><strong>Quick-Launch TTS Sites Built In:</strong> Includes 1-click links right on the TTS channel to open <strong>TTSMP3</strong>, <strong>NaturalReaders</strong>, or <strong>ElevenLabs</strong> in a second tab.</li>
+      <li><strong>Smooth 48kHz Stereo Engine:</strong> Preserves the v18 anti-pump broadcast leveler, Quiet-Intro Lift slider, <code>19.5kHz</code> ultrasonic VAD keep-alive, Voicemeeter/mic selector, drag-and-drop SFX pads, and mid-Space auto-lock.</li>
+    </ul>
+    <p style="color:#8b98a5;font-size:13px;">Minimizing or closing the panel keeps audio running. Refresh the X tab to fully unload the mixer. Mobile browsers are not supported. <a href="https://github.com/SRHSoulja/spaces-audio-mixer" style="color:#1d9bf0;">Source &amp; instructions on GitHub</a></p>
+    <details>
+      <summary>Manual install fallback (copy raw javascript: URL)</summary>
+      <textarea readonly onclick="this.select()">{{BOOKMARKLET}}</textarea>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2>Quick-Open Web TTS Sites (for Slot 2)</h2>
+    <p style="color:#8b98a5;font-size:13px;margin-bottom:8px;">Open one of these in a separate browser tab, then click <strong>+ TTS Tab</strong> inside the mixer and check <strong>"Also share tab audio"</strong>:</p>
+    <div class="sites">
+      <a class="site-link" href="https://ttsmp3.com" target="_blank" rel="noopener">TTSMP3.com (Fast &amp; Free)</a>
+      <a class="site-link" href="https://www.naturalreaders.com/online/" target="_blank" rel="noopener">NaturalReaders Online</a>
+      <a class="site-link" href="https://elevenlabs.io" target="_blank" rel="noopener">ElevenLabs</a>
+    </div>
+  </div>
+</body>
+</html>
