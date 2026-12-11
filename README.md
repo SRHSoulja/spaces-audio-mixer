@@ -28,7 +28,15 @@ When updating, replace the bookmark and refresh your X tab before launching the 
 
 ## Compatibility and limits
 
-Designed for **desktop Chrome / Edge and the X website**. Spotify and YouTube must play in shared browser tabs; this is not a system-wide mixer for their desktop apps. Mobile Safari, Chrome on Android, and the native X mobile app are not supported.
+Designed for **desktop Chrome / Edge and the X website**. Spotify and YouTube must play in shared browser tabs; this is not a system-wide mixer for their desktop apps. Chrome on Android and the native X mobile app are not supported. Safari on iPad has an experimental Shortcuts launch route described below; audio mixing and broadcasting on iPad are not verified.
+
+## Experimental iPad setup
+
+**[Open the iPad Shortcuts setup](https://srhsoulja.github.io/spaces-audio-mixer/ipad.html)** for copy buttons, a Safari page-access test, and full setup instructions. Create an Apple shortcut accepting Safari Web Pages from the Share Sheet, with a Run JavaScript on Webpage action using Shortcut Input. Paste the test first, then replace it with the mixer script. These are plain JavaScript scripts, without a `javascript:` prefix.
+
+Run it from **Safari → Share → Spaces Audio Mixer**, then tap **Start mixer** on the webpage. The script completes the Shortcuts action before audio initialization, checks required APIs, and disables tab capture controls if `getDisplayMedia` is absent. API presence does not prove tab audio sharing or X broadcasting works. The mixer script contains the canonical bookmarklet source inline; it does not load executable code remotely.
+
+This is a manual setup package, not a signed `.shortcut` file or iCloud installation link. No physical iPad or live X Space validation has been performed. It cannot capture native Spotify/YouTube apps. Refresh the page to unload all mixer changes.
 
 This is an experimental v19 bookmarklet. X and browser updates can change compatibility. The source requests 48 kHz stereo and adjusts available Opus parameters; actual broadcast quality and channel count depend on the browser and X. A successful Sync indication is not a guarantee of what listeners receive: verify with a listener before relying on it live.
 
@@ -43,18 +51,27 @@ Sound-effect pads are saved in the current site's browser local storage, includi
 - `src/bookmarklet.js`: the v19 bookmarklet, including drag/minimize controls.
 - `src/installer.template.html`: installation page template.
 - `scripts/build.py`: generates the install page, downloadable installer, and bookmark URL.
+- `src/shortcut.template.js`: iPad launcher wrapping the canonical mixer, generated as `shortcuts/spaces-audio-mixer.js`.
+- `src/shortcut-test.js`: minimal page-access test, copied to `shortcuts/safari-test.js`.
+- `src/ipad.template.html`: copy-and-paste Shortcuts instructions, generated as `ipad.html`.
 
 No dependencies or server are required:
 
 ```sh
 python3 scripts/build.py
 node --check src/bookmarklet.js
+node --check shortcuts/spaces-audio-mixer.js
+node --check shortcuts/safari-test.js
 ```
 
 Commit the generated files after changing the source. GitHub Pages serves `index.html` from the repository root.
 
+Optional browser checks require Python Playwright and its browsers: `python3 tests/browser-shortcuts.py` (Chromium), or add `--engine webkit` where WebKit system libraries are available. Pass the published site URL to run the same checks against GitHub Pages. The test supplies a Shortcuts `completion` stub and denies microphone requests; it does not emulate Apple's Shortcuts runtime.
+
 ## Validation
 
 Drag, minimize/restore, keyboard activation, screen bounds, viewport resize, and reopening a hidden panel were checked in headless Chromium. Live X Spaces broadcasting and Spotify/YouTube capture were not verified as part of this publication.
+
+The iPad setup's copied scripts, clipboard-denial fallback, page-access test, single completion callback, deferred audio initialization, launcher replacement, mixer reopening, and missing-API handling were checked in Chromium at iPad viewport dimensions. WebKit could not launch in the development environment because host libraries were missing. A physical iPad, actual Shortcuts event-handler lifetime, microphone permissions, and live X audio remain unverified.
 
 Independent project; not affiliated with X, Spotify, YouTube, or the linked TTS services.

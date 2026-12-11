@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spaces Audio Mixer · iPad Shortcuts setup</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, -apple-system, sans-serif; background: #0f1419; color: #e7e9ea; line-height: 1.6; }
+    body { max-width: 760px; margin: 32px auto; padding: 0 18px 48px; }
+    h1 { font-size: 28px; line-height: 1.2; } h2 { font-size: 20px; }
+    a { color: #71c5ff; } section { background: #161e27; padding: 20px; border: 1px solid #38444d; border-radius: 14px; margin: 20px 0; }
+    .notice { border-left: 4px solid #e6ad45; padding: 12px 16px; background: #2b251b; }
+    li { margin-bottom: 12px; } ol { padding-left: 24px; }
+    button { padding: 13px 18px; min-height: 48px; margin: 4px 8px 4px 0; border: 0; border-radius: 8px; background: #1d9bf0; color: #071b28; font: inherit; font-weight: 700; cursor: pointer; }
+    textarea { box-sizing: border-box; width: 100%; min-height: 160px; margin-top: 12px; padding: 12px; background: #0f1419; color: #e7e9ea; border: 1px solid #62768a; border-radius: 8px; font: 13px/1.5 monospace; }
+    .status { min-height: 1.6em; margin: 6px 0; } summary { cursor: pointer; padding: 10px 0; }
+    code { overflow-wrap: anywhere; } :focus-visible { outline: 3px solid #e6ad45; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <a href="./">← Desktop bookmarklet installer</a>
+  <h1>Launch the mixer from Safari’s Share menu</h1>
+  <p>No bookmark editing or dragging required. Set up one Apple shortcut, then open a webpage in Safari and choose <strong>Share → Spaces Audio Mixer</strong>.</p>
+  <p class="notice"><strong>Experimental iPad route.</strong> The scripts and launcher have browser checks, but have not been tested on a physical iPad or in a live X Space. Safari may lack tab audio capture. This does not mix native Spotify, YouTube, or X apps.</p>
+  <section>
+    <h2>1. Create the shortcut</h2>
+    <ol>
+      <li>Open Apple’s <strong>Shortcuts</strong> app. Tap <strong>+</strong> and name the shortcut <strong>Spaces Audio Mixer</strong>.</li>
+      <li>Open the shortcut’s <strong>Details</strong> and enable <strong>Show in Share Sheet</strong>. Set the accepted input to <strong>Safari Web Pages</strong> (turn off other input types).</li>
+      <li>Add <strong>Run JavaScript on Webpage</strong>. Its webpage input must be <strong>Shortcut Input</strong>. Remove the example JavaScript from that action.</li>
+      <li>Copy the test script below and paste it into that action’s JavaScript field. These scripts are plain JavaScript: do not add <code>javascript:</code>.</li>
+      <li>If Shortcuts asks you to enable scripts, open <strong>Settings → Apps → Shortcuts → Advanced → Allow Running Scripts</strong>. On older iPadOS versions, Shortcuts is directly under Settings.</li>
+    </ol>
+    <p>These steps follow Apple’s <a href="https://support.apple.com/guide/shortcuts/apdb71a01d93/ios">JavaScript shortcut instructions</a> and <a href="https://support.apple.com/guide/shortcuts/apdfeb05586f/ios">script permission settings</a>. Labels can vary with iPadOS.</p>
+  </section>
+  <section>
+    <h2>2. Check Safari page access</h2>
+    <p>This small test adds a dismissible message to the page. It does not request the microphone or change audio APIs.</p>
+    <button type="button" data-copy="test-code">Copy test script</button>
+    <p id="test-code-status" class="status" role="status" aria-live="polite"></p>
+    <details><summary>View or manually copy the test script</summary><textarea id="test-code" aria-label="Safari test script" readonly spellcheck="false">{{TEST_CODE}}</textarea></details>
+    <p>Save the shortcut. Open a regular HTTPS webpage in <strong>Safari</strong>, tap <strong>Share → Spaces Audio Mixer</strong>, and allow it on that page when prompted. Look for <strong>“Safari script test passed.”</strong> on the webpage.</p>
+  </section>
+  <section>
+    <h2>3. Replace the test with the mixer script</h2>
+    <button type="button" data-copy="mixer-code">Copy mixer script</button>
+    <a href="shortcuts/spaces-audio-mixer.js" download>Download JavaScript</a>
+    <p id="mixer-code-status" class="status" role="status" aria-live="polite"></p>
+    <details><summary>View or manually copy the mixer script</summary><textarea id="mixer-code" aria-label="Mixer shortcut script" readonly spellcheck="false">{{SHORTCUT_CODE}}</textarea></details>
+    <p>Edit the same shortcut. Replace the entire test script with the mixer script. Open the X website in Safari <strong>before joining a Space as a speaker</strong>, then choose <strong>Share → Spaces Audio Mixer</strong>.</p>
+    <p>When Shortcuts finishes, return to the webpage and tap <strong>Start mixer</strong> in the launcher, then allow microphone access. Missing required APIs are shown before startup. If tab capture is unavailable, the Music Tab and TTS Tab buttons are disabled.</p>
+    <p>Use a listener to check the outgoing audio before relying on it live. A visible mixer or “Locked” message does not establish that Safari or X is sending the mix.</p>
+  </section>
+  <section>
+    <h2>If it does not work</h2>
+    <ul>
+      <li><strong>Shortcut is missing from Share:</strong> confirm Show in Share Sheet is enabled and Safari Web Pages is accepted.</li>
+      <li><strong>Input conversion error:</strong> run it from Safari’s Share menu, with Shortcut Input supplied to Run JavaScript on Webpage. A URL or text input is not a Safari webpage.</li>
+      <li><strong>Script denied:</strong> check Allow Running Scripts. Device management or Apple’s script checks can also prevent execution; this package does not bypass those controls.</li>
+      <li><strong>Launcher appears but audio fails:</strong> the page-access test and audio support are separate. Note the iPadOS version and exact message. Refresh the page before retrying.</li>
+      <li><strong>Remove the mixer:</strong> refresh the webpage. Hiding or minimizing its panel keeps audio running.</li>
+    </ul>
+    <p>This is a copy-and-paste setup, not a signed <code>.shortcut</code> download. It runs the bundled source on the webpage you choose; it does not fetch executable code from a server. The full mixer requests microphone access, modifies page media/WebRTC APIs, and saves sound pads in that site’s local storage. Direct sound URLs contact the URL you choose.</p>
+    <a href="https://github.com/SRHSoulja/spaces-audio-mixer">Review the source on GitHub</a>
+  </section>
+  <script>
+    document.querySelectorAll('[data-copy]').forEach(button => {
+      button.addEventListener('click', async () => {
+        const field = document.getElementById(button.dataset.copy);
+        const status = document.getElementById(field.id + '-status');
+        try {
+          await navigator.clipboard.writeText(field.value);
+          status.textContent = 'Copied. Paste into Run JavaScript on Webpage in Shortcuts.';
+        } catch (error) {
+          field.closest('details').open = true;
+          field.focus();
+          field.select();
+          field.setSelectionRange(0, field.value.length);
+          status.textContent = 'Use Copy from the selection menu, then paste into Shortcuts.';
+        }
+      });
+    });
+  </script>
+</body>
+</html>
