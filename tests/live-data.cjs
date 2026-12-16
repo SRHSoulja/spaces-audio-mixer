@@ -1,0 +1,24 @@
+/* Verify observed-count semantics independently of X availability. */
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const source=fs.readFileSync('src/bookmarklet.js','utf8');
+const scope={Intl};vm.runInNewContext(source.slice(source.indexOf('class LiveSpaceData {'),source.indexOf('/* End LiveSpaceData. */'))+';this.Model=LiveSpaceData;',scope);
+const Model=scope.Model,now=Date.now(),model=new Model('1abcdefghijkL',now);
+const reaction=(uuid,emoji='😂',user='123',at=now)=>({chatType:2,userId:user,message:emoji,ts:String(at)+'000000',legacyUuid:uuid});
+assert(model.accept(reaction('one')));assert(!model.accept(reaction('one')));
+assert(model.accept(reaction('two','🔥','456')));
+assert(model.accept(reaction('old','😂','456',now-600000),true));
+for(const message of ['text 😂','😂😂','hello','<img src=x onerror=alert(1)>','a',':custom:'])assert(!model.accept(reaction('invalid'+message,message)));
+for(const [i,message] of ['👨‍👩‍👧‍👦','👍🏽','🇺🇸','1️⃣','❤️'].entries())assert(model.accept(reaction('emoji'+i,message)));
+const total=model.counts();assert.equal(total.total,8);assert.equal(total.earlier,1);assert.equal(total.users.length,2);
+assert.equal(model.counts({emoji:'😂'}).total,2);assert.equal(model.counts({user:'456'}).total,2);
+assert.equal(model.counts({recent:true,now}).total,7);
+const caption={chatType:45,userId:'123',message:'<script>danger</script>',legacyUuid:'caption',ts:String(now)+'000000',final:false};
+model.accept(caption);model.accept({...caption,message:'final caption',final:true});model.accept(caption);
+assert.equal(model.captions.size,1);assert.equal(model.captions.get('caption').message,'final caption');
+for(let i=0;i<250;i++)model.accept({...caption,legacyUuid:'line'+i,final:true});assert.equal(model.captions.size,200);
+model.accept({...caption,legacyUuid:'older-replay',ts:String(now-600000)+'000000',final:true});assert.equal(model.captions.size,200);assert(!model.captions.has('older-replay'));
+const restored=Model.restore(JSON.parse(JSON.stringify(model.snapshot())));assert(restored);assert.equal(restored.counts().total,8);assert.equal(restored.captions.size,200);
+assert(!restored.accept(reaction('one')));assert.equal(Model.restore({version:1,space:'bad'}),null);
+assert(!model.accept({...reaction('unsafe'),userId:'<script>'}));assert(!model.accept({...reaction('unsafe'),ts:'Infinity'}));
+const capped=new Model('1abcdefghijkL',now);for(let i=0;i<20001;i++)capped.accept(reaction('cap'+i,'😂','123',now+i));assert.equal(capped.events.size,20000);assert(capped.capacity);
+console.log('PASS emoji graphemes, per-user/type/time counts, backfill, deduplication, caption revisions, restore validation, bounds');

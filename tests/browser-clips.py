@@ -59,6 +59,7 @@ try:
             if fallback:
                 page.evaluate("window.AudioWorkletNode=undefined")
             page.evaluate((root/'bookmarklet.txt').read_text().removeprefix('javascript:'))
+            page.locator('#xsm-tab-clips').click()
             assert page.evaluate('captureCalls')==0
             expect(page.locator('#xsm-clips-save')).to_be_disabled()
             page.locator('#xsm-clips-arm').click()
@@ -114,11 +115,15 @@ try:
             expect(page.locator('#xsm-clips-status')).to_contain_text('Sound detected')
             assert download_rms(page,tail=True)>1000
             # Muting the mixer mic and stopping output each remove the mic from clips.
+            page.locator('#xsm-tab-mixer').click()
             page.locator('#xsm-mmute').click()
+            page.locator('#xsm-tab-clips').click()
             page.wait_for_timeout(1800)
             expect(page.locator('#xsm-clips-status')).to_contain_text('No sound detected')
             assert download_rms(page,tail=True)<1
+            page.locator('#xsm-tab-mixer').click()
             page.locator('#xsm-mmute').click()
+            page.locator('#xsm-tab-clips').click()
             page.wait_for_function('document.querySelector("#xsm-clips-meter").value>0.05')
             page.locator('#xsm-stop').click()
             page.wait_for_timeout(1800)

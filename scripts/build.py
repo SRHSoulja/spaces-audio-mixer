@@ -9,7 +9,7 @@ page = (ROOT / 'src/installer.template.html').read_text()
 assert page.count('{{BOOKMARKLET}}') == 2
 page = page.replace('{{BOOKMARKLET}}', escape(bookmark, quote=True))
 (ROOT / 'index.html').write_text(page)
-(ROOT / 'spaces-audio-mixer-installer-v22.html').write_text(page)
+(ROOT / 'spaces-audio-mixer-installer-v23.html').write_text(page)
 (ROOT / 'bookmarklet.txt').write_text(bookmark + '\n')
 shortcut_template = (ROOT / 'src/shortcut.template.js').read_text()
 assert shortcut_template.count('{{MIXER_CODE}}') == 1
