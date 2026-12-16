@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Spaces Audio Mixer v19 Installer</title>
+<title>Spaces Audio Mixer v21 Installer</title>
 <style>
   body {
     font-family: system-ui, -apple-system, sans-serif;
@@ -76,17 +76,18 @@
 </head>
 <body>
   <div class="card">
-    <h1>Spaces Audio Mixer v19 (Dual-Tab Music + TTS Edition)</h1>
+    <h1>Spaces Audio Mixer v21 (Dual-Tab Music + TTS Edition)</h1>
     <p><strong>For desktop Chrome / Edge on X Spaces.</strong> Run the bookmark before joining as a speaker. Use Spotify, YouTube, and TTS in browser tabs, with tab audio sharing enabled.</p>
     <p>Delete your old Spaces Audio Mixer bookmark first, then drag the button below onto your bookmarks bar:</p>
-    <a class="bm-btn" href="{{BOOKMARKLET}}">Spaces Audio Mixer v19</a>
+    <a class="bm-btn" href="{{BOOKMARKLET}}">Spaces Audio Mixer v21</a>
     <ul>
       <li><strong>Move &amp; Minimize:</strong> Drag the mixer title bar to reposition it. Click <strong>−</strong> to minimize, then <strong>□</strong> to restore. Audio keeps running while minimized.</li>
       <li><strong>Dual Tab Capture (+ Music Tab &amp; + TTS Tab):</strong> Capture Spotify/YouTube in Slot 1 and any web TTS site in Slot 2 at the same time—each with its own volume slider, mute button, and live audio meter.</li>
       <li><strong>Auto-Ducking on Both Mic &amp; TTS:</strong> Whenever you speak into your mic <em>or</em> play audio from your TTS tab, your background music automatically dips so the voice comes through clearly.</li>
       <li><strong>Quick-Launch TTS Sites Built In:</strong> Includes 1-click links right on the TTS channel to open <strong>TTSMP3</strong>, <strong>NaturalReaders</strong>, or <strong>ElevenLabs</strong> in a second tab.</li>
-      <li><strong>Smooth 48kHz Stereo Engine:</strong> Preserves the v18 anti-pump broadcast leveler, Quiet-Intro Lift slider, <code>19.5kHz</code> ultrasonic VAD keep-alive, Voicemeeter/mic selector, drag-and-drop SFX pads, and mid-Space auto-lock.</li>
-    </ul>
+      <li><strong>Smooth 48kHz Stereo Engine:</strong> Preserves the v18 anti-pump broadcast leveler, Quiet-Intro Lift slider, <code>19.5kHz</code> ultrasonic VAD keep-alive, Voicemeeter/mic selector, drag-and-drop SFX pads, and WebRTC track synchronization.</li>
+    <li><strong>Rolling Space clips:</strong> Arm clips, share the X tab with audio, and save the last 10, 20 or 30 seconds as a local WAV. Capture must be armed beforehand. Stop clips releases capture and clears the buffer.</li>
+    <li><strong>Mixer controls:</strong> Mic-only bypass preserves mute and volume; Stop audio mutes the mix and monitor. Optional pre-fader auto-trim defaults off and caps boost at +12 dB.</li></ul>
     <p style="color:#8b98a5;font-size:13px;">Minimizing or closing the panel keeps audio running. Refresh the X tab to fully unload the mixer. The desktop bookmarklet is not supported on mobile. <a href="https://github.com/SRHSoulja/spaces-audio-mixer" style="color:#1d9bf0;">Source &amp; instructions on GitHub</a></p>
     <p><a href="https://srhsoulja.github.io/spaces-audio-mixer/ipad.html" style="color:#71c5ff;"><strong>Using an iPad? Try the experimental Safari Shortcuts setup →</strong></a></p>
     <details>
@@ -104,5 +105,6 @@
       <a class="site-link" href="https://elevenlabs.io" target="_blank" rel="noopener">ElevenLabs</a>
     </div>
   </div>
+<p style="text-align:center;font-size:12px;"><a href="https://github.com/SRHSoulja/spaces-audio-mixer/blob/main/THIRD_PARTY_NOTICES.md">Third-party notices · auto-trim adapted from staybased/spaces-mixer (MIT)</a></p>
 </body>
 </html>

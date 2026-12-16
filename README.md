@@ -2,12 +2,12 @@
 
 A desktop browser bookmarklet for mixing your microphone, music, a separate text-to-speech tab, and sound effects into X Spaces. Includes a draggable title bar and a minimize/restore button that keeps audio running.
 
-**[Open the installer](https://srhsoulja.github.io/spaces-audio-mixer/)** · [Download the HTML installer](https://github.com/SRHSoulja/spaces-audio-mixer/raw/refs/heads/main/spaces-audio-mixer-installer-v19.html)
+**[Open the installer](https://srhsoulja.github.io/spaces-audio-mixer/)** · [Download the HTML installer](https://github.com/SRHSoulja/spaces-audio-mixer/raw/refs/heads/main/spaces-audio-mixer-installer-v21.html)
 
 ## Install and use
 
 1. Open the installer in desktop Chrome or Edge and show your bookmarks bar (`Ctrl+Shift+B` on Windows).
-2. Drag **Spaces Audio Mixer v19** from the installer onto your bookmarks bar. Replace an older mixer bookmark if you have one.
+2. Drag **Spaces Audio Mixer v21** from the installer onto your bookmarks bar. Replace an older mixer bookmark if you have one.
 3. Open X in a browser tab. Click the bookmark **before joining a Space as a speaker**, then allow microphone access.
 4. Open Spotify Web Player or YouTube in another browser tab. Click **+ Music Tab** in the mixer, choose that tab, and enable **Also share tab audio** (the wording can vary by browser).
 5. Optionally use **+ TTS Tab** to capture a separate browser tab playing speech. Adjust each channel independently.
@@ -24,7 +24,23 @@ When updating, replace the bookmark and refresh your X tab before launching the 
 - Microphone/device selector and optional local monitoring (use headphones).
 - Sound-effect pads from audio files or direct audio URLs.
 - Music leveler, quiet-intro lift, output limiter, and WebRTC resync controls.
+- Optional pre-fader auto-trim (off by default): slowly raises quiet music, reduces excess boost faster, holds during silence, and caps boost at +12 dB. It samples while the page renders; it may pause in background tabs. Quiet-intro lift remains separate.
+- Mic-only bypass preserves microphone mute and fader level. Moving a fader keeps its channel muted until you click Unmute.
+- Stop audio mutes this mixer’s output and local monitor; Resume audio preserves channel mute settings. This does not leave the Space or release microphone/tab capture permissions.
 - Draggable panel, minimize/restore, and viewport bounds handling.
+
+## Clip the last 30 seconds
+
+1. While listening to a Space in desktop Chrome or Edge, click **Arm clips**.
+2. In the browser sharing dialog choose **the X tab playing the Space** and enable tab audio. Choose a browser tab rather than a screen/window.
+3. The status shows how much audio is buffered. Choose **Last 10s**, **Last 20s**, or **Last 30s**, then **Save WAV**. While filling, the download contains only the available audio and its filename shows the actual duration.
+4. **Stop clips** releases this capture and clears its buffer. Saving does not stop capture, so you can save overlapping clips.
+
+This is audio-only retrospective clipping, not X's native clip feature. You must arm it before the moment happens: it cannot recover earlier audio, fetch a replay, or rewind the live player. It records whatever the selected tab plays; your own microphone is included only if audible in that tab. Muting the tab or changing playback can change the recording. Choose X carefully: the browser picker can also select another tab.
+
+Clips use a separate capture path that never feeds into the outgoing mixer. **Stop audio** mutes the mixer; **Stop clips** stops recording. Hiding or minimizing the panel keeps an armed clip buffer running. Refreshing the page ends capture and clears it. Only the latest 30 seconds of mono PCM is retained in the ring buffer (about 5.8 MB at 48 kHz), and WAVs download locally (about 2.9 MB for 30 seconds). No clip audio is uploaded or saved in local storage.
+
+Audio worklets are preferred. If the site's policy or browser blocks them, compatibility mode requires the tab to stay active. A detected long processing delay resets that buffer instead of joining old and new audio across a gap. Browser suspension, sleep, or capture ending may interrupt recording; capture loss clears the buffer. There is no iPad clipping guarantee. Live X capture has not yet been verified on a physical desktop browser.
 
 ## Compatibility and limits
 
@@ -38,7 +54,7 @@ Run it from **Safari → Share → Spaces Audio Mixer**, then tap **Start mixer*
 
 This is a manual setup package, not a signed `.shortcut` file or iCloud installation link. No physical iPad or live X Space validation has been performed. It cannot capture native Spotify/YouTube apps. Refresh the page to unload all mixer changes.
 
-This is an experimental v19 bookmarklet. X and browser updates can change compatibility. The source requests 48 kHz stereo and adjusts available Opus parameters; actual broadcast quality and channel count depend on the browser and X. A successful Sync indication is not a guarantee of what listeners receive: verify with a listener before relying on it live.
+This is an experimental v21 bookmarklet. X and browser updates can change compatibility. The source requests 48 kHz stereo and adjusts available Opus parameters; actual broadcast quality and channel count depend on the browser and X. “Mix attached” means a live mixer track is attached to a connected WebRTC sender; it does not verify that the sender belongs to your Space or that listeners receive audio: verify with a listener before relying on it live.
 
 ## Data and permissions
 
@@ -48,7 +64,7 @@ Sound-effect pads are saved in the current site's browser local storage, includi
 
 ## Source and build
 
-- `src/bookmarklet.js`: the v19 bookmarklet, including drag/minimize controls.
+- `src/bookmarklet.js`: the v21 bookmarklet, including drag/minimize controls.
 - `src/installer.template.html`: installation page template.
 - `scripts/build.py`: generates the install page, downloadable installer, and bookmark URL.
 - `src/shortcut.template.js`: iPad launcher wrapping the canonical mixer, generated as `shortcuts/spaces-audio-mixer.js`.
@@ -66,12 +82,20 @@ node --check shortcuts/safari-test.js
 
 Commit the generated files after changing the source. GitHub Pages serves `index.html` from the repository root.
 
+Clip checks: `node tests/clips-buffer.cjs` verifies the 30-second ring, wraparound, sample boundaries and WAV format. `python3 tests/browser-clips.py` captures synthetic audio through both processor paths, downloads and reads a WAV, and checks cleanup, permission loss and canceled setup.
+
+Mixer behavior checks: `python3 tests/browser-mixer.py` verifies mute/bypass and stop/resume with real Web Audio nodes, simulated capture, auto-trim behavior and simulated WebRTC sender failures.
+
 Optional browser checks require Python Playwright and its browsers: `python3 tests/browser-shortcuts.py` (Chromium), or add `--engine webkit` where WebKit system libraries are available. Pass the published site URL to run the same checks against GitHub Pages. The test supplies a Shortcuts `completion` stub and denies microphone requests; it does not emulate Apple's Shortcuts runtime.
 
 ## Validation
+
+v21 checks cover mute preservation across bypass and fader changes, zero-volume unmute, stop/resume with monitoring, raw-source auto-trim while the music channel is muted, silence hold, reduction on louder input, and WebRTC sender replacement failures/disconnection. Audio capture and connections are simulated in Chromium; this does not verify X delivery.
 
 Drag, minimize/restore, keyboard activation, screen bounds, viewport resize, and reopening a hidden panel were checked in headless Chromium. Live X Spaces broadcasting and Spotify/YouTube capture were not verified as part of this publication.
 
 The iPad setup's copied scripts, clipboard-denial fallback, page-access test, single completion callback, deferred audio initialization, launcher replacement, mixer reopening, and missing-API handling were checked in Chromium at iPad viewport dimensions. WebKit could not launch in the development environment because host libraries were missing. A physical iPad, actual Shortcuts event-handler lifetime, microphone permissions, and live X audio remain unverified.
 
 Independent project; not affiliated with X, Spotify, YouTube, or the linked TTS services.
+
+Auto-trim incorporates MIT-licensed code from staybased/spaces-mixer. See [third-party notices](THIRD_PARTY_NOTICES.md). The previous v19 installer remains available as a legacy download.
