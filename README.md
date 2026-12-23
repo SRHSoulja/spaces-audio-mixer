@@ -2,12 +2,12 @@
 
 A desktop browser bookmarklet for mixing your microphone, music, a separate text-to-speech tab, and sound effects into X Spaces. Compact Mixer, Pads, Clips, Live, and Notes tabs keep controls together; the panel remains draggable and can minimize while audio runs.
 
-**[Open the installer](https://srhsoulja.github.io/spaces-audio-mixer/)** · [Download the HTML installer](https://github.com/SRHSoulja/spaces-audio-mixer/raw/refs/heads/main/spaces-audio-mixer-installer-v24.html)
+**[Open the installer](https://srhsoulja.github.io/spaces-audio-mixer/)** · [Download the HTML installer](https://github.com/SRHSoulja/spaces-audio-mixer/raw/refs/heads/main/spaces-audio-mixer-installer-v25.html)
 
 ## Install and use
 
 1. Open the installer in desktop Chrome or Edge and show your bookmarks bar (`Ctrl+Shift+B` on Windows).
-2. Drag **Spaces Audio Mixer v24** from the installer onto your bookmarks bar. Replace an older mixer bookmark if you have one.
+2. Drag **Spaces Audio Mixer v25** from the installer onto your bookmarks bar. Replace an older mixer bookmark if you have one.
 3. Open X in a browser tab. Click the bookmark **before joining a Space as a speaker**, then allow microphone access.
 4. Open Spotify Web Player or YouTube in another browser tab. Click **+ Music Tab** in the mixer, choose that tab, and enable **Also share tab audio** (the wording can vary by browser).
 5. Optionally use **+ TTS Tab** to capture a separate browser tab playing speech. Adjust each channel independently.
@@ -35,7 +35,7 @@ Keyboard mic control: **Ctrl+Shift+M** (**⌘+Shift+M** on Mac) toggles the mixe
 
 ## Live captions and reaction statistics
 
-Open **Live** on **x.com**, enter a Space link or ID (filled from the page URL where possible), and click **Connect**. Nothing connects automatically. This reads X's native caption/chat feed without extracting account tokens, sending credentials, or uploading audio. It displays whole-Space captions when X supplies them; captions may be unavailable, delayed, or inaccurate. Account IDs are shown with profile links because this feed does not supply account names. It does not infer speaking time from captions.
+Open **Live** on the **x.com** tab containing your Space and click **Connect this Space**. **Use the Space open in this tab** is on by default: it detects the current Space URL, or a single visible Space link inside an open dialog, and checks again as you navigate within X. It does not pick Space links from your timeline. If detection is unavailable (for example a minimized player on the home page), uncheck the option to reveal the manual link/ID fallback. A different detected Space stops the previous feed and asks you to connect; existing results remain available to export until you connect to the new Space. The collection labels its Space ID. Nothing connects automatically. This reads X's native caption/chat feed without extracting account tokens, sending credentials, or uploading audio. It displays whole-Space captions when X supplies them; captions may be unavailable, delayed, or inaccurate. Names supplied with events are shown when available; the current feed often supplies only account IDs. Select a reactor and use **Name for selected account → Save name** to label a contestant locally (use the profile ↗ link to identify them). Labels appear in the leaderboard, filters and captions, survive round resets, and are included in JSON exports and optional saved collections. IDs remain in profile links and row tooltips. Names are unverified labels and are never posted to X. It does not infer speaking time from captions.
 
 Choose **Reactions** for totals by emoji and account. Click a row to filter, enter a full account ID to inspect another reactor, or select **Last 5 minutes** for recent activity. Lists show the top 100 matching rows; exports include all collected events. Only recognized single-emoji reaction messages count: ordinary chat, unknown formats, and multi-emoji text are excluded. Repeated reaction events count separately, while identical timestamp/account/message events received again are deduplicated. Skin-tone and joined emoji sequences retain their type. These are observed reactors, not everyone who attended, speaking activity, or a measure of quiet listeners' engagement.
 
@@ -79,7 +79,7 @@ Run it from **Safari → Share → Spaces Audio Mixer**, then tap **Start mixer*
 
 This is a manual setup package, not a signed `.shortcut` file or iCloud installation link. No physical iPad or live X Space validation has been performed. It cannot capture native Spotify/YouTube apps. Refresh the page to unload all mixer changes.
 
-This is an experimental v24 bookmarklet. X and browser updates can change compatibility. The source requests 48 kHz stereo and adjusts available Opus parameters; actual broadcast quality and channel count depend on the browser and X. “Mix attached” means a live mixer track is attached to a connected WebRTC sender; it does not verify that the sender belongs to your Space or that listeners receive audio: verify with a listener before relying on it live.
+This is an experimental v25 bookmarklet. X and browser updates can change compatibility. The source requests 48 kHz stereo and adjusts available Opus parameters; actual broadcast quality and channel count depend on the browser and X. “Mix attached” means a live mixer track is attached to a connected WebRTC sender; it does not verify that the sender belongs to your Space or that listeners receive audio: verify with a listener before relying on it live.
 
 ## Data and permissions
 
@@ -91,7 +91,7 @@ Sound-effect pads are saved in the current site's browser local storage, includi
 
 ## Source and build
 
-- `src/bookmarklet.js`: the v24 bookmarklet, including drag/minimize controls.
+- `src/bookmarklet.js`: the v25 bookmarklet, including drag/minimize controls.
 - `src/installer.template.html`: installation page template.
 - `scripts/build.py`: generates the install page, downloadable installer, and bookmark URL.
 - `src/shortcut.template.js`: iPad launcher wrapping the canonical mixer, generated as `shortcuts/spaces-audio-mixer.js`.
@@ -119,7 +119,7 @@ Optional browser checks require Python Playwright and its browsers: `python3 tes
 
 ## Validation
 
-v24 checks cover competition reset without clearing captions/history, target counts with skin-tone variants, tied ranks, frozen rounds, export/restore, the optional mic shortcut, original-track mute propagation, and mute preservation across bypass and fader changes, zero-volume unmute, stop/resume with monitoring, raw-source auto-trim while the music channel is muted, silence hold, reduction on louder input, and WebRTC sender replacement failures/disconnection. Audio capture and connections are simulated in Chromium; this does not verify X delivery.
+v25 checks cover current-tab and dialog Space detection, navigation without automatic connection, manual fallback, event names/local labels with text-safe rendering and export/restore, competition reset without clearing captions/history, target counts with skin-tone variants, tied ranks, frozen rounds, export/restore, the optional mic shortcut, original-track mute propagation, and mute preservation across bypass and fader changes, zero-volume unmute, stop/resume with monitoring, raw-source auto-trim while the music channel is muted, silence hold, reduction on louder input, and WebRTC sender replacement failures/disconnection. Audio capture and connections are simulated in Chromium; this does not verify X delivery.
 
 The clipper passed checks in AudioWorklet and ScriptProcessor modes. Browser checks cover default-on pad monitoring, pad playback/cancellation, caption rendering, reaction filters, replay/live deduplication, reconnect cursors, opt-in persistence, notebook/checklist restoration and export, and compact tab navigation. A read-only browser probe against a public X replay returned HTTP 200 with 100 events, including 45 reaction events, without credentials. A joined live Space and its caption availability remain unverified.
 

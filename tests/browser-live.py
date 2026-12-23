@@ -76,12 +76,23 @@ with sync_playwright() as pw:
     page.locator('#xsm-live-user-search').fill('789')
     expect(page.locator('#xsm-live-total')).to_have_text('1 reactions · 1 reactors')
     page.locator('#xsm-live-reset-filter').click()
+    # Account labels render as text, survive export/restore, and do not change counts.
+    page.locator('#xsm-live-users button').filter(has_text='789').click()
+    expect(page.locator('#xsm-live-name-editor')).to_be_visible()
+    page.locator('#xsm-live-name').fill('Eric <img src=x>')
+    page.locator('#xsm-live-save-name').click()
+    expect(page.locator('#xsm-live-users button')).to_contain_text('Eric <img src=x>')
+    expect(page.locator('#xsm-live-filter')).to_contain_text('Eric <img src=x>')
+    assert page.locator('#xsm-live-users img').count()==0
+    assert page.locator('#xsm-live-users a').get_attribute('href')=='https://x.com/i/user/789'
+    page.locator('#xsm-live-reset-filter').click()
     # Export includes coverage, event provenance, and counts.
     with page.expect_download() as info:page.locator('#xsm-live-export').click()
     with tempfile.TemporaryDirectory() as directory:
         path=Path(directory)/'report.json';info.value.save_as(path);report=json.loads(path.read_text())
         assert report['counts']['total']==4 and report['replayPaginationFinished'] is True
         assert 'unverified' in report['coverage']
+        assert dict(report['names'])['789']['name']=='Eric <img src=x>'
     # Notes stay local, talking points can be checked/reordered, and export is plain text.
     page.locator('#xsm-tab-notes').click()
     page.locator('#xsm-notes-text').fill('Ask about the launch. <script>literal text</script>')
@@ -112,9 +123,11 @@ with sync_playwright() as pw:
     assert page.evaluate('feedCalls.length')==0
     page.locator('#xsm-live-view-reactions').click()
     expect(page.locator('#xsm-live-total')).to_have_text('4 reactions · 3 reactors')
+    expect(page.locator('#xsm-live-users')).to_contain_text('Eric <img src=x>')
     page.locator('#xsm-live-remember').uncheck()
     assert page.evaluate("localStorage.getItem('xsm_live_v1')") is None
-    # A different Space starts empty, and errors do not claim a connected feed.
+    # Manual fallback remains available for a different Space.
+    page.locator('#xsm-live-this-tab').uncheck()
     page.locator('#xsm-live-space').fill('https://x.com/i/spaces/1ZYXwvutsrqP')
     page.evaluate('failLive=true')
     page.locator('#xsm-live-connect').click()
@@ -182,6 +195,45 @@ with sync_playwright() as pw:
     expect(contest.locator('#xsm-live-window')).to_have_value('round')
     expect(contest.locator('#xsm-live-total')).to_have_text('0 reactions · 0 reactors')
     contest.close()
+    # SPA detection follows only the current URL or a visible, unambiguous dialog.
+    detection=browser.new_page()
+    detection.on('pageerror',lambda error: errors.append(str(error)))
+    detection.route('https://x.com/**',lambda route:route.fulfill(content_type='text/html',body='<main>Space test</main>'))
+    detection.goto('https://x.com/i/spaces/1abcdefghijkL');detection.evaluate(setup)
+    detection.evaluate("events[0].displayName='Alice';events[1].displayName='Alice';events.at(-1).displayName='Alice'")
+    detection.evaluate(source)
+    detection.locator('#xsm-tab-live').click()
+    expect(detection.locator('#xsm-live-manual')).to_be_hidden()
+    assert detection.evaluate('feedCalls.length')==0
+    detection.locator('#xsm-live-connect').click()
+    expect(detection.locator('#xsm-live-status')).to_contain_text('Connected')
+    expect(detection.locator('#xsm-live-captions')).to_contain_text('Alice')
+    detection.locator('#xsm-live-view-reactions').click()
+    expect(detection.locator('#xsm-live-users')).to_contain_text('Alice')
+    detection.evaluate("history.pushState({},'', '/i/spaces/1ZYXwvutsrqP')")
+    expect(detection.locator('#xsm-live-space')).to_have_value('1ZYXwvutsrqP')
+    expect(detection.locator('#xsm-live-status')).to_contain_text('Different Space detected')
+    expect(detection.locator('#xsm-live-coverage')).to_contain_text('Space 1abcdefghijkL')
+    assert detection.evaluate('feedCalls.length')==1
+    detection.locator('#xsm-live-connect').click()
+    expect(detection.locator('#xsm-live-coverage')).to_contain_text('Space 1ZYXwvutsrqP')
+    assert detection.evaluate("new URL(feedCalls.at(-1).url).searchParams.get('broadcastId')")=='1ZYXwvutsrqP'
+    detection.locator('#xsm-live-stop').click()
+    detection.evaluate("history.pushState({},'', '/home');document.querySelector('main').innerHTML='<a href=\"/i/spaces/1abcdefghijkL\">Timeline Space</a>'")
+    expect(detection.locator('#xsm-live-space')).to_have_value('')
+    expect(detection.locator('#xsm-live-connect')).to_be_disabled()
+    detection.evaluate("document.querySelector('main').insertAdjacentHTML('beforeend','<div role=\"dialog\"><a href=\"/i/spaces/1abcdefghijkL\">Open Space</a></div>')")
+    expect(detection.locator('#xsm-live-space')).to_have_value('1abcdefghijkL')
+    detection.evaluate("document.querySelector('[role=dialog]').insertAdjacentHTML('beforeend','<a href=\"/i/spaces/1ZYXwvutsrqP\">Other Space</a>')")
+    expect(detection.locator('#xsm-live-space')).to_have_value('')
+    detection.evaluate("document.querySelector('[role=dialog]').hidden=true")
+    expect(detection.locator('#xsm-live-connect')).to_be_disabled()
+    detection.locator('#xsm-live-this-tab').uncheck()
+    detection.locator('#xsm-live-space').fill('1abcdefghijkL')
+    detection.evaluate("history.pushState({},'', '/i/spaces/1ZYXwvutsrqP')")
+    detection.wait_for_timeout(1600)
+    expect(detection.locator('#xsm-live-space')).to_have_value('1abcdefghijkL')
+    detection.close()
     # CORS origin restriction is explained on an installer / unrelated site.
     other=browser.new_page()
     other.route('https://example.com/**',lambda route:route.fulfill(content_type='text/html',body='<title>Installer test</title>'))
