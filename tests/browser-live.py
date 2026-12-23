@@ -29,7 +29,7 @@ with sync_playwright() as pw:
           return new Response(rows.map(e=>JSON.stringify(e)).join('\\n'),{headers:{'Content-Type':'application/x-ndjson'}});
         }
         if(failLive)return new Response('',{status:403});
-        if(!window.dated){for(const e of events)if(['a','b','cap'].includes(e.legacyUuid))e.ts=String(Date.now()+50)+'000000';window.dated=true;}
+        if(!window.dated){const dated=String(Date.now()+50)+'000000';for(const e of events)if(['a','b','cap'].includes(e.legacyUuid))e.ts=dated;window.dated=true;}
         let streamController;
         const stream=new ReadableStream({start(controller){streamController=controller;const bytes=new TextEncoder().encode(events.map(e=>JSON.stringify(e)).join('\\n')+'\\n');controller.enqueue(bytes.slice(0,123));controller.enqueue(bytes.slice(123));}});
         feedStreams.push(streamController);
@@ -137,6 +137,51 @@ with sync_playwright() as pw:
     page.locator('#xsm-tab-live').click()
     assert page.evaluate('''() => {const r=__xSpacesMixer.getBoundingClientRect();return r.bottom<=innerHeight+1;}''')
     page.screenshot(path='/tmp/xsm-live-panel.png')
+    # Competition uses an independent collection: resets retain captions and dedup.
+    contest=browser.new_page(accept_downloads=True)
+    contest.on('pageerror',lambda error:errors.append(str(error)))
+    contest.route('https://x.com/**',lambda route:route.fulfill(content_type='text/html',body='<title>Competition</title>'))
+    contest.goto('https://x.com/i/spaces/1abcdefghijkL');contest.evaluate(setup)
+    contest.evaluate('events=[]');contest.evaluate(source)
+    contest.locator('#xsm-tab-live').click();contest.locator('#xsm-live-connect').click()
+    expect(contest.locator('#xsm-live-status')).to_contain_text('Connected')
+    contest.locator('#xsm-live-view-reactions').click()
+    contest.locator('#xsm-live-target').select_option('❤')
+    contest.locator('#xsm-live-round-reset').click()
+    expect(contest.locator('#xsm-live-total')).to_have_text('0 reactions · 0 reactors')
+    contest.evaluate('''() => {
+      window.roundEvents=[makeEvent('r1','❤️','123',Date.now()),makeEvent('r2','❤','456',Date.now()+1),makeEvent('r3','👏🏽','789',Date.now()+2),makeEvent('caption','Round caption','123',Date.now(),45)];
+      window.sendRound=rows=>feedStreams.at(-1).enqueue(new TextEncoder().encode(rows.map(JSON.stringify).join('\\n')+'\\n'));
+      sendRound(roundEvents);
+    }''')
+    expect(contest.locator('#xsm-live-total')).to_have_text('2 reactions · 2 reactors')
+    expect(contest.locator('#xsm-live-users button').nth(0)).to_contain_text('#1 Account')
+    expect(contest.locator('#xsm-live-users button').nth(1)).to_contain_text('#1 Account')
+    contest.locator('#xsm-live-target').select_option('👏')
+    expect(contest.locator('#xsm-live-total')).to_have_text('1 reactions · 1 reactors')
+    contest.locator('#xsm-live-round-end').click()
+    contest.evaluate("sendRound([makeEvent('after','👏','789',Date.now()+3)])")
+    expect(contest.locator('#xsm-live-round-status')).to_contain_text('Round finished')
+    expect(contest.locator('#xsm-live-total')).to_have_text('1 reactions · 1 reactors')
+    with contest.expect_download() as download:
+        contest.locator('#xsm-live-export').click()
+    report=json.loads(Path(download.value.path()).read_text())
+    assert report['competition']['target']=='👏' and report['competition']['counts']['total']==1
+    contest.locator('#xsm-live-round-reset').click()
+    contest.evaluate('sendRound(roundEvents)')
+    expect(contest.locator('#xsm-live-total')).to_have_text('0 reactions · 0 reactors')
+    contest.locator('#xsm-live-view-captions').click()
+    expect(contest.locator('#xsm-live-captions')).to_contain_text('Round caption')
+    contest.locator('#xsm-live-view-reactions').click()
+    contest.locator('#xsm-live-window').select_option('all')
+    expect(contest.locator('#xsm-live-total')).to_have_text('2 reactions · 1 reactors')
+    contest.locator('#xsm-live-remember').check();contest.wait_for_timeout(1200)
+    contest.reload();contest.evaluate(setup);contest.evaluate(source)
+    contest.locator('#xsm-tab-live').click();contest.locator('#xsm-live-view-reactions').click()
+    expect(contest.locator('#xsm-live-target')).to_have_value('👏')
+    expect(contest.locator('#xsm-live-window')).to_have_value('round')
+    expect(contest.locator('#xsm-live-total')).to_have_text('0 reactions · 0 reactors')
+    contest.close()
     # CORS origin restriction is explained on an installer / unrelated site.
     other=browser.new_page()
     other.route('https://example.com/**',lambda route:route.fulfill(content_type='text/html',body='<title>Installer test</title>'))
@@ -157,4 +202,4 @@ with sync_playwright() as pw:
         print('PASS actual public X replay feed via browser CORS, no credentials:',result)
     assert not errors,errors
     browser.close()
-    print('PASS stream parsing, captions/XSS, filters, replay merge, reconnect dedup, export, opt-in restore, origin restriction, space isolation, error states and compact navigation')
+    print('PASS competition targets/ties/skin tones/reset/freeze/export/restore, stream parsing, captions/XSS, filters, replay merge, reconnect dedup, export, opt-in restore, origin restriction, space isolation, error states and compact navigation')

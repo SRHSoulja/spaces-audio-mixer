@@ -2,12 +2,12 @@
 
 A desktop browser bookmarklet for mixing your microphone, music, a separate text-to-speech tab, and sound effects into X Spaces. Compact Mixer, Pads, Clips, Live, and Notes tabs keep controls together; the panel remains draggable and can minimize while audio runs.
 
-**[Open the installer](https://srhsoulja.github.io/spaces-audio-mixer/)** · [Download the HTML installer](https://github.com/SRHSoulja/spaces-audio-mixer/raw/refs/heads/main/spaces-audio-mixer-installer-v23.html)
+**[Open the installer](https://srhsoulja.github.io/spaces-audio-mixer/)** · [Download the HTML installer](https://github.com/SRHSoulja/spaces-audio-mixer/raw/refs/heads/main/spaces-audio-mixer-installer-v24.html)
 
 ## Install and use
 
 1. Open the installer in desktop Chrome or Edge and show your bookmarks bar (`Ctrl+Shift+B` on Windows).
-2. Drag **Spaces Audio Mixer v23** from the installer onto your bookmarks bar. Replace an older mixer bookmark if you have one.
+2. Drag **Spaces Audio Mixer v24** from the installer onto your bookmarks bar. Replace an older mixer bookmark if you have one.
 3. Open X in a browser tab. Click the bookmark **before joining a Space as a speaker**, then allow microphone access.
 4. Open Spotify Web Player or YouTube in another browser tab. Click **+ Music Tab** in the mixer, choose that tab, and enable **Also share tab audio** (the wording can vary by browser).
 5. Optionally use **+ TTS Tab** to capture a separate browser tab playing speech. Adjust each channel independently.
@@ -31,11 +31,15 @@ When updating, replace the bookmark and refresh your X tab before launching the 
 - Experimental whole-Space captions and observed emoji statistics, with replay merging, account/emoji filters, a last-five-minutes view, and JSON export.
 - Private local notes and a reorderable talking-point checklist for hosts and speakers.
 
+Keyboard mic control: **Ctrl+Shift+M** (**⌘+Shift+M** on Mac) toggles the mixer microphone when the browser delivers the shortcut. Hardware microphone keys remain controlled by the OS and audio-routing software. Speaker/volume mute controls local playback, not the outgoing microphone. Some OS/hardware keys never reach a webpage. Replaced WebRTC capture tracks now forward subsequent `enabled` mute changes to the mixer track and preserve an initially disabled track. This fixes that replacement path; physical keyboard behavior still needs testing on your device.
+
 ## Live captions and reaction statistics
 
 Open **Live** on **x.com**, enter a Space link or ID (filled from the page URL where possible), and click **Connect**. Nothing connects automatically. This reads X's native caption/chat feed without extracting account tokens, sending credentials, or uploading audio. It displays whole-Space captions when X supplies them; captions may be unavailable, delayed, or inaccurate. Account IDs are shown with profile links because this feed does not supply account names. It does not infer speaking time from captions.
 
 Choose **Reactions** for totals by emoji and account. Click a row to filter, enter a full account ID to inspect another reactor, or select **Last 5 minutes** for recent activity. Lists show the top 100 matching rows; exports include all collected events. Only recognized single-emoji reaction messages count: ordinary chat, unknown formats, and multi-emoji text are excluded. Repeated reaction events count separately, while identical timestamp/account/message events received again are deduplicated. Skin-tone and joined emoji sequences retain their type. These are observed reactors, not everyone who attended, speaking activity, or a measure of quiet listeners' engagement.
+
+For competitions, choose **Hearts**, **Claps**, or another target and click **Start round / reset counter**. Announce the target to your audience. The round starts at zero, counts only newly received live events timestamped from the round start, and ranks accounts by target reaction count, with shared ranks for ties. Targets include skin-tone variants. **Finish round** freezes which events belong to the round; you can still compare targets. Reset starts a fresh round without stopping the feed or deleting captions, saved history, or deduplication. Replay/backfilled events are excluded. **All collected** and **Last 5 minutes** remain available. The round summary shows unique observed reactors, rather than an attendance list. The feed can miss reactions; results describe received events only. Export includes the round and its selected target; Remember restores it.
 
 **Load replay history** attempts to retrieve earlier events from X, up to 20 pages per click. **Load more replay** continues from that cursor; **Cancel replay** stops the request and keeps recovered data. Replay may be unavailable while a Space is live, absent, incomplete, or removed. Recovered events merge with live events without double-counting. Finishing pagination does not establish that X retained every event. Counts always say that full-Space completeness is unverified and show the collection start, earliest reaction, recovered count, and connection interruptions.
 
@@ -75,7 +79,7 @@ Run it from **Safari → Share → Spaces Audio Mixer**, then tap **Start mixer*
 
 This is a manual setup package, not a signed `.shortcut` file or iCloud installation link. No physical iPad or live X Space validation has been performed. It cannot capture native Spotify/YouTube apps. Refresh the page to unload all mixer changes.
 
-This is an experimental v23 bookmarklet. X and browser updates can change compatibility. The source requests 48 kHz stereo and adjusts available Opus parameters; actual broadcast quality and channel count depend on the browser and X. “Mix attached” means a live mixer track is attached to a connected WebRTC sender; it does not verify that the sender belongs to your Space or that listeners receive audio: verify with a listener before relying on it live.
+This is an experimental v24 bookmarklet. X and browser updates can change compatibility. The source requests 48 kHz stereo and adjusts available Opus parameters; actual broadcast quality and channel count depend on the browser and X. “Mix attached” means a live mixer track is attached to a connected WebRTC sender; it does not verify that the sender belongs to your Space or that listeners receive audio: verify with a listener before relying on it live.
 
 ## Data and permissions
 
@@ -87,7 +91,7 @@ Sound-effect pads are saved in the current site's browser local storage, includi
 
 ## Source and build
 
-- `src/bookmarklet.js`: the v23 bookmarklet, including drag/minimize controls.
+- `src/bookmarklet.js`: the v24 bookmarklet, including drag/minimize controls.
 - `src/installer.template.html`: installation page template.
 - `scripts/build.py`: generates the install page, downloadable installer, and bookmark URL.
 - `src/shortcut.template.js`: iPad launcher wrapping the canonical mixer, generated as `shortcuts/spaces-audio-mixer.js`.
@@ -115,7 +119,7 @@ Optional browser checks require Python Playwright and its browsers: `python3 tes
 
 ## Validation
 
-v23 checks cover mute preservation across bypass and fader changes, zero-volume unmute, stop/resume with monitoring, raw-source auto-trim while the music channel is muted, silence hold, reduction on louder input, and WebRTC sender replacement failures/disconnection. Audio capture and connections are simulated in Chromium; this does not verify X delivery.
+v24 checks cover competition reset without clearing captions/history, target counts with skin-tone variants, tied ranks, frozen rounds, export/restore, the optional mic shortcut, original-track mute propagation, and mute preservation across bypass and fader changes, zero-volume unmute, stop/resume with monitoring, raw-source auto-trim while the music channel is muted, silence hold, reduction on louder input, and WebRTC sender replacement failures/disconnection. Audio capture and connections are simulated in Chromium; this does not verify X delivery.
 
 The clipper passed checks in AudioWorklet and ScriptProcessor modes. Browser checks cover default-on pad monitoring, pad playback/cancellation, caption rendering, reaction filters, replay/live deduplication, reconnect cursors, opt-in persistence, notebook/checklist restoration and export, and compact tab navigation. A read-only browser probe against a public X replay returned HTTP 200 with 100 events, including 45 reaction events, without credentials. A joined live Space and its caption availability remain unverified.
 

@@ -31,15 +31,16 @@ try:
           musicAmplitude.gain.value = 0.01;
           tone.connect(musicAmplitude).connect(music); tone.start();
           window.fakeMusic = music.stream;
+          window.fakeMic = mic.stream;
           navigator.mediaDevices.getUserMedia = async () => mic.stream;
+          navigator.mediaDevices.enumerateDevices = async () => [];
           navigator.mediaDevices.getDisplayMedia = async () => fakeMusic;
           window.gains = [];
           const create = AudioContext.prototype.createGain;
           AudioContext.prototype.createGain = function() { const gain = create.call(this); gains.push(gain); return gain; };
         }''')
         # Use the actual generated bookmark URL, including embedded notice.
-        bookmark = page.locator('a.bm-btn').get_attribute('href')
-        page.evaluate(bookmark.removeprefix('javascript:'))
+        page.locator('a.bm-btn').click()
         expect(page.locator('#xsm-miclist option')).to_have_count(1)
         page.wait_for_timeout(100)
         assert page.evaluate('gains[9].gain.value') == 1
@@ -67,6 +68,30 @@ try:
         page.locator('#xsm-stop').click()
         assert gain(0) == 1 and gain(7) == 1 and gain(1) == 0
         page.locator('#xsm-power').click()
+        # Optional mic shortcut toggles once and ignores key repeat; hardware key is left alone.
+        slider('#xsm-mvol', '0.4')
+        page.evaluate("window.dispatchEvent(new KeyboardEvent('keydown',{key:'MicrophoneVolumeMute'}))")
+        assert abs(gain(1)-.4)<.001
+        page.keyboard.press('Control+Shift+M')
+        assert gain(1)==0
+        page.keyboard.press('Control+Shift+M')
+        assert abs(gain(1)-.4)<.001
+        page.evaluate("window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyM',ctrlKey:true,shiftKey:true,repeat:true}))")
+        assert abs(gain(1)-.4)<.001
+        # A muted legacy track stays muted when attached; later site toggles reach the mix.
+        page.evaluate('''async () => {
+          window.mutePC=new RTCPeerConnection();
+          window.legacyTrack=fakeMic.getAudioTracks()[0].clone();legacyTrack.enabled=false;
+          window.muteSender=mutePC.addTrack(legacyTrack,new MediaStream([legacyTrack]));
+          window.mixTrack=(await navigator.mediaDevices.getUserMedia({audio:true})).getAudioTracks()[0];
+        }''')
+        assert page.evaluate('mixTrack.enabled') is False
+        page.evaluate('legacyTrack.enabled=true');assert page.evaluate('mixTrack.enabled') is True
+        page.evaluate('legacyTrack.enabled=false');assert page.evaluate('mixTrack.enabled') is False
+        page.locator('#xsm-power').click();page.locator('#xsm-power').click()
+        page.locator('#xsm-stop').click();page.locator('#xsm-stop').click()
+        assert page.evaluate('mixTrack.enabled') is False
+        page.evaluate('legacyTrack.enabled=true;mutePC.close()')
         # Raw source metering must still operate with the music fader muted.
         page.locator('#xsm-pick').click()
         page.locator('#xsm-tmute').click()
@@ -144,6 +169,6 @@ try:
         page.wait_for_function('padLevel(0)<.0001')
         assert not errors, errors
         browser.close()
-        print('PASS mute/fader/bypass, stop/resume/monitor, raw-source auto-trim, silence hold, trim release, failed/disconnected WebRTC senders, default SFX monitoring, independent monitor paths, playing state, pending-load cancellation')
+        print('PASS real bookmark URL, keyboard shortcut/repeat, legacy track mute propagation, mute/fader/bypass, stop/resume/monitor, raw-source auto-trim, silence hold, trim release, failed/disconnected WebRTC senders, default SFX monitoring, independent monitor paths, playing state, pending-load cancellation')
 finally:
     server.shutdown(); server.server_close()

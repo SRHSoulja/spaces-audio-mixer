@@ -21,4 +21,25 @@ const restored=Model.restore(JSON.parse(JSON.stringify(model.snapshot())));asser
 assert(!restored.accept(reaction('one')));assert.equal(Model.restore({version:1,space:'bad'}),null);
 assert(!model.accept({...reaction('unsafe'),userId:'<script>'}));assert(!model.accept({...reaction('unsafe'),ts:'Infinity'}));
 const capped=new Model('1abcdefghijkL',now);for(let i=0;i<20001;i++)capped.accept(reaction('cap'+i,'😂','123',now+i));assert.equal(capped.events.size,20000);assert(capped.capacity);
-console.log('PASS emoji graphemes, per-user/type/time counts, backfill, deduplication, caption revisions, restore validation, bounds');
+// Rounds retain collection/captions and dedup, admit only new live events, and freeze.
+const rounds=new Model('1abcdefghijkL',now-1000);
+rounds.accept(reaction('before','❤','123',now+10));
+rounds.resetRound(now);
+assert.equal(rounds.counts({round:true}).total,0);
+assert(!rounds.accept(reaction('before','❤','123',now+10)));
+rounds.accept(reaction('heart','❤️','123',now+20));
+rounds.accept(reaction('clap','👏🏽','456',now+21));
+rounds.accept(reaction('replay','❤','456',now+22),true);
+rounds.accept({...reaction('backfill','❤','456',now+23),isBackfill:true});
+rounds.accept(reaction('late','❤','456',now-1));
+assert.equal(rounds.counts({round:true}).total,2);
+assert.equal(rounds.counts({round:true,target:'❤'}).total,1);
+assert.equal(rounds.counts({round:true,target:'👏'}).total,1);
+rounds.finishRound(now+30);rounds.accept(reaction('after','❤','123',now+31));
+assert.equal(rounds.counts({round:true}).total,2);
+const savedRound=Model.restore(JSON.parse(JSON.stringify(rounds.snapshot())));
+assert.equal(savedRound.counts({round:true}).total,2);
+assert(!savedRound.accept(reaction('heart','❤️','123',now+20)));
+rounds.resetRound(now+40);assert.equal(rounds.counts({round:true}).total,0);
+assert.equal(rounds.counts().total,7);
+console.log('PASS rounds/reset/targets/skin tones/freeze/restore,  emoji graphemes, per-user/type/time counts, backfill, deduplication, caption revisions, restore validation, bounds');
